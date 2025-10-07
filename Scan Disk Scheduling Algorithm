@@ -1,0 +1,73 @@
+import java.util.*;
+
+public class SCANDisk {
+    public static void main(String[] args) {
+        Scanner sc = new Scanner(System.in);
+
+        System.out.print("Enter number of requests: ");
+        int n = sc.nextInt();
+        int[] requests = new int[n];
+
+        System.out.println("Enter request sequence:");
+        for (int i = 0; i < n; i++)
+            requests[i] = sc.nextInt();
+
+        System.out.print("Enter head position: ");
+        int head = sc.nextInt();
+
+        System.out.print("Enter disk size: ");
+        int diskSize = sc.nextInt();
+
+        System.out.print("Enter head moving direction (0 for left, 1 for right): ");
+        int direction = sc.nextInt();
+
+        Arrays.sort(requests);
+
+        int seekCount = 0;
+        ArrayList<Integer> seekSeq = new ArrayList<>();
+
+        int index = 0;
+        for (int i = 0; i < n; i++) {
+            if (head < requests[i]) {
+                index = i;
+                break;
+            }
+        }
+
+        if (direction == 1) { // Move right first
+            for (int i = index; i < n; i++) {
+                seekSeq.add(requests[i]);
+                seekCount += Math.abs(head - requests[i]);
+                head = requests[i];
+            }
+            seekSeq.add(diskSize - 1);
+            seekCount += Math.abs(head - (diskSize - 1));
+            head = diskSize - 1;
+
+            for (int i = index - 1; i >= 0; i--) {
+                seekSeq.add(requests[i]);
+                seekCount += Math.abs(head - requests[i]);
+                head = requests[i];
+            }
+        } else { // Move left first
+            for (int i = index - 1; i >= 0; i--) {
+                seekSeq.add(requests[i]);
+                seekCount += Math.abs(head - requests[i]);
+                head = requests[i];
+            }
+            seekSeq.add(0);
+            seekCount += head;
+            head = 0;
+
+            for (int i = index; i < n; i++) {
+                seekSeq.add(requests[i]);
+                seekCount += Math.abs(head - requests[i]);
+                head = requests[i];
+            }
+        }
+
+        System.out.println("\nSeek Sequence: " + seekSeq);
+        System.out.println("Total Seek Time: " + seekCount);
+        System.out.println("Average Seek Time: " + (float) seekCount / n);
+    }
+}
